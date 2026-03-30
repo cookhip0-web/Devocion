@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEVOCIÓN</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --gold: #f0b429;
+    --white: #f5f5f0;
+    --gray: #1a1a1a;
+    --text-muted: #888;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: sticky; top: 0; z-index: 200;
+    background: var(--black);
+    border-bottom: 1px solid #222;
+  }
+  .nav-top {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 0 48px; height: 56px;
+  }
+  .logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.8rem; letter-spacing: 2px;
+    color: var(--white); cursor: pointer; text-decoration: none;
+  }
+  .nav-links { display: flex; list-style: none; height: 56px; }
+  .nav-links > li { position: relative; height: 100%; display: flex; align-items: center; }
+  .nav-links > li > a {
+    color: var(--white); text-decoration: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.82rem; letter-spacing: 2px; text-transform: uppercase;
+    font-weight: 500; opacity: 0.75;
+    transition: opacity 0.2s; padding: 0 22px;
+    height: 100%; display: flex; align-items: center;
+  }
+  .nav-links > li > a:hover, .nav-links > li > a.active { opacity: 1; font-weight: 700; }
+
+  /* Dropdown */
+  .has-dropdown { position: relative; }
+  .dropdown {
+    display: none; position: absolute; top: 100%; left: 0;
+    background: #111; min-width: 220px; z-index: 300;
+    border: 1px solid #2a2a2a;
+  }
+  .has-dropdown:hover .dropdown { display: block; }
+  .dropdown a {
+    display: block; padding: 12px 28px;
+    color: var(--white) !important;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.78rem; letter-spacing: 2.5px; text-transform: uppercase;
+    opacity: 0.8 !important; font-weight: 500 !important;
+    border-bottom: 1px solid #222; transition: background 0.15s;
+  }
+  .dropdown a:last-child { border-bottom: none; }
+  .dropdown a:hover { background: #1e1e1e; opacity: 1 !important; }
+  .dropdown a.bold { font-weight: 700 !important; opacity: 1 !important; }
+
+  /* Location dropdown — white bg */
+  .dropdown-light { background: var(--white); }
+  .dropdown-light a {
+    background: var(--white); color: var(--black) !important;
+    text-align: center; border-bottom: 1px solid #ddd;
+    opacity: 1 !important;
+  }
+  .dropdown-light a:hover { background: #eee; }
+
+  /* Sub nav */
+  .subnav {
+    background: var(--gold); display: none;
+    align-items: center; justify-content: center; height: 36px;
+  }
+  .subnav.visible { display: flex; }
+  .subnav a {
+    color: var(--black); text-decoration: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase;
+    font-weight: 600; padding: 0 20px;
+    height: 100%; display: flex; align-items: center; transition: background 0.2s;
+  }
+  .subnav a:hover, .subnav a.active { background: rgba(0,0,0,0.15); }
+
+  /* ===== PAGES ===== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative; height: 85vh; min-height: 500px;
+    overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    /* REPLACE: hero-bg.jpg */
+    background: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.65) 100%),
+                url('hero-bg.jpg') center/cover no-repeat;
+    background-color: #2a1a10;
+  }
+  .hero-text { position: relative; z-index: 2; padding: 60px; }
+  .hero-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(4rem, 12vw, 10rem);
+    line-height: 0.9; letter-spacing: 4px; color: var(--white);
+  }
+
+  /* ===== STORY ===== */
+  .story-section { background: var(--black); padding: 80px 60px; }
+  .story-inner {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 60px; align-items: center; max-width: 1100px; margin: 0 auto;
+  }
+  .story-img {
+    width: 100%; aspect-ratio: 4/3; object-fit: cover;
+    /* REPLACE: story-img.jpg */
+    background: url('story-img.jpg') center/cover;
+    background-color: #2a1e14;
+  }
+  .story-content h2 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2.5rem; letter-spacing: 4px; margin-bottom: 20px;
+  }
+  .story-content h2 em {
+    font-family: 'Barlow Condensed', sans-serif; font-style: italic;
+    font-size: 1.1rem; letter-spacing: 6px; color: var(--gold);
+  }
+  .story-content p { line-height: 1.9; color: #bbb; font-size: 0.95rem; }
+
+  /* ===== SECTION HEADER ===== */
+  .section-header { padding: 60px 60px 30px; }
+  .section-header h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: 3px;
+  }
+  .section-header h1 em {
+    font-family: 'Barlow Condensed', sans-serif; font-style: italic;
+    font-size: 55%; letter-spacing: 6px; color: var(--gold);
+  }
+
+  /* ===== PRODUCT GRID ===== */
+  .product-section { padding: 0 48px 80px; }
+  .product-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 28px;
+  }
+  .product-card { text-align: center; cursor: pointer; }
+  .product-img-wrap {
+    width: 100%; aspect-ratio: 3/4;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px; overflow: hidden; background: #111;
+  }
+  .product-img-wrap img {
+    width: 65%; height: 90%; object-fit: contain; transition: transform 0.4s ease;
+  }
+  .product-card:hover .product-img-wrap img { transform: scale(1.05) translateY(-4px); }
+  .product-name {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 1.05rem;
+    font-weight: 700; letter-spacing: 0.5px; margin-bottom: 7px;
+  }
+  .product-notes { font-size: 0.8rem; color: #999; line-height: 1.5; margin-bottom: 10px; min-height: 36px; }
+  .product-price { font-size: 0.92rem; font-weight: 500; margin-bottom: 12px; }
+
+  .btn-gold {
+    background: var(--gold); color: var(--black); border: none;
+    padding: 9px 22px; font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    cursor: pointer; border-radius: 2px; transition: background 0.2s, transform 0.1s;
+  }
+  .btn-gold:hover { background: #d4991f; transform: translateY(-1px); }
+  .btn-gold:active { transform: translateY(0); }
+
+  .btn-gold-lg {
+    background: var(--gold); color: var(--black); border: none;
+    padding: 14px 40px; font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; border-radius: 30px; transition: background 0.2s;
+  }
+  .btn-gold-lg:hover { background: #d4991f; }
+
+  /* ===== MERCH GRID ===== */
+  .merch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 28px; }
+  .merch-img-wrap {
+    width: 100%; aspect-ratio: 1; background: #111;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px; overflow: hidden;
+  }
+  .merch-img-wrap img { width: 80%; height: 80%; object-fit: contain; transition: transform 0.4s; }
+  .product-card:hover .merch-img-wrap img { transform: scale(1.06); }
+
+  /* ===== BEANS (BRAND) PAGE ===== */
+  .beans-hero { background: #f0ede8; color: var(--black); padding: 48px 60px 0; }
+  .beans-hero h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(2rem, 4vw, 3rem); letter-spacing: 3px; margin-bottom: 40px;
+  }
+  .beans-visual { display: grid; grid-template-columns: 1fr 1fr; align-items: end; min-height: 360px; }
+  .beans-stat { padding: 40px 0 60px; }
+  .beans-stat .num { font-family: 'Bebas Neue', cursive; font-size: clamp(3.5rem, 8vw, 7rem); line-height: 1; }
+  .beans-stat .lbl { font-family: 'Bebas Neue', cursive; font-size: clamp(1.5rem, 3vw, 2.5rem); line-height: 1.1; }
+  .beans-stat .bracket { display: block; width: 100px; height: 1px; background: #333; margin: 14px 0 6px; }
+  .beans-stat .month { font-family: 'Barlow Condensed', sans-serif; font-size: 0.82rem; letter-spacing: 1.5px; color: #555; }
+  .beans-img-area { display: flex; align-items: flex-end; justify-content: center; }
+  .bean-wrap { position: relative; width: 240px; height: 300px; }
+  .bean-top {
+    width: 190px; height: 230px; border-radius: 50% 50% 0 0;
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    /* REPLACE: bean-top.jpg */
+    background: url('bean-top.jpg') center/cover; background-color: #c9b43a;
+  }
+  .bean-bl { width: 85px; height: 100px; border-radius: 50%; background: #d8d4cc; position: absolute; bottom: 0; left: 10px; }
+  .bean-br { width: 68px; height: 82px; border-radius: 50%; background: #ece8e0; position: absolute; bottom: 0; right: 10px; }
+
+  .beans-desc {
+    background: var(--black); padding: 50px 60px;
+    display: flex; gap: 40px; align-items: flex-start;
+  }
+  .beans-desc-icon {
+    width: 56px; height: 72px; flex-shrink: 0;
+    /* REPLACE: bean-bag-icon.jpg */
+    background: url('bean-bag-icon.jpg') center/contain no-repeat; background-color: transparent;
+  }
+  .beans-desc p { font-size: 0.9rem; color: #bbb; line-height: 1.9; max-width: 720px; }
+
+  /* ===== LOCATION / MENU PAGE ===== */
+  .location-header { padding: 48px 60px 28px; }
+  .location-header h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(2rem, 5vw, 3rem); letter-spacing: 3px; margin-bottom: 28px;
+  }
+  .center-btn { display: flex; justify-content: center; margin-bottom: 36px; }
+
+  .menu-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 0 60px 36px; }
+  .menu-card { background: #f0ede8; color: var(--black); padding: 26px 22px; border-radius: 4px; }
+  .menu-card h3 {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 0.73rem; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase; text-align: center;
+    border-bottom: 1px solid #ccc; padding-bottom: 10px; margin-bottom: 12px;
+  }
+  .menu-card ul { list-style: none; text-align: center; }
+  .menu-card ul li { font-size: 0.76rem; color: #333; padding: 2px 0; line-height: 1.5; }
+  .menu-divider {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase; text-align: center;
+    margin: 12px 0 8px; color: #444;
+  }
+  .menu-note { font-size: 0.71rem; color: #666; text-align: center; margin-top: 8px; font-style: italic; }
+
+  /* Seasonal grid */
+  .seasonal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 0 60px; }
+  .seasonal-item { display: flex; flex-direction: column; }
+  .seasonal-img { width: 100%; aspect-ratio: 16/10; overflow: hidden; background-color: #1a1008; }
+  .seasonal-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .seasonal-info { padding: 18px 0 30px; }
+  .seasonal-info h3 { font-family: 'Bebas Neue', cursive; font-size: 1.8rem; letter-spacing: 2px; margin-bottom: 4px; }
+  .seasonal-info .sub {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 0.7rem;
+    letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px;
+  }
+  .seasonal-info p { font-size: 0.84rem; color: #aaa; line-height: 1.7; max-width: 360px; }
+
+  /* Feature split */
+  .feature-split {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; margin: 40px 60px 0; align-items: center;
+  }
+  .feature-split.reverse > :first-child { order: 2; }
+  .feature-split.reverse > :last-child  { order: 1; }
+  .feature-img { width: 100%; aspect-ratio: 4/3; overflow: hidden; background-color: #1a1008; }
+  .feature-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .feature-text { padding: 40px 48px; }
+  .feature-text h3 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(1.8rem, 3vw, 2.8rem); letter-spacing: 3px; margin-bottom: 6px;
+  }
+  .feature-text .sub {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 0.7rem;
+    letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px;
+  }
+  .feature-text p { font-size: 0.85rem; color: #aaa; line-height: 1.7; margin-bottom: 24px; max-width: 380px; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--gold); padding: 50px 60px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px;
+    margin-top: 60px;
+  }
+  footer h4 {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 0.78rem; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--black); margin-bottom: 16px;
+  }
+  footer ul { list-style: none; }
+  footer ul li { margin-bottom: 5px; }
+  footer ul li a { color: var(--black); text-decoration: none; font-size: 0.78rem; opacity: 0.7; transition: opacity 0.2s; }
+  footer ul li a:hover { opacity: 1; }
+
+  /* ===== CART NOTIF ===== */
+  .cart-notif {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--gold); color: var(--black);
+    padding: 14px 24px; font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 0.88rem; letter-spacing: 1px;
+    z-index: 9999; transform: translateY(100px); opacity: 0;
+    transition: all 0.3s ease; pointer-events: none;
+  }
+  .cart-notif.show { transform: translateY(0); opacity: 1; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 960px) {
+    .product-grid, .merch-grid { grid-template-columns: repeat(2, 1fr); }
+    .menu-cards, .seasonal-grid, .feature-split { grid-template-columns: 1fr; }
+    .story-inner, .beans-visual { grid-template-columns: 1fr; }
+    footer { grid-template-columns: 1fr; }
+    .nav-top, .section-header, .product-section, .menu-cards,
+    .seasonal-grid, .feature-split, .location-header, .beans-hero,
+    .beans-desc, .story-section { padding-left: 20px; padding-right: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="nav-top">
+    <a class="logo" onclick="showPage('home')">DEVOCIÓN</a>
+    <ul class="nav-links">
+
+      <li class="has-dropdown">
+        <a href="#" onclick="showPage('brand')">Brand</a>
+        <div class="dropdown">
+          <a href="#" onclick="showPage('brand')">Devoción Difference</a>
+          <a href="#" onclick="showPage('brand')">Our Story</a>
+          <a href="#" onclick="showPage('brand')">Sustainability</a>
+        </div>
+      </li>
+
+      <li class="has-dropdown">
+        <a href="#" onclick="showPage('location')">Location</a>
+        <div class="dropdown dropdown-light">
+          <a href="#" onclick="showPage('location')">Broadway, NY</a>
+          <a href="#" onclick="showPage('location')">Wall Street, NY</a>
+          <a href="#" onclick="showPage('location')">Flatiron, NY</a>
+          <a href="#" onclick="showPage('location')">The Grove, LA</a>
+          <a href="#" onclick="showPage('location')">Seoul, KR</a>
+        </div>
+      </li>
+
+      <li><a href="#">Franchise</a></li>
+
+      <li class="has-dropdown">
+        <a href="#" id="nav-shop" onclick="showPage('shop')">Shop</a>
+        <div class="dropdown">
+          <a href="#" onclick="showShop('house')">Shop All</a>
+          <a href="#" onclick="showShop('house')" class="bold">House Blends</a>
+          <a href="#" onclick="showShop('limited')">Limited Edition</a>
+          <a href="#" onclick="showShop('merch')">Merch</a>
+          <a href="#" onclick="showShop('house')">Coffee Bundles</a>
+          <a href="#" onclick="showShop('house')">Classes</a>
+          <a href="#" onclick="showShop('house')">Subscription Series</a>
+        </div>
+      </li>
+
+      <li><a href="#">News</a></li>
+    </ul>
+  </div>
+
+  <div class="subnav" id="subnav">
+    <a href="#" onclick="showShop('house')" id="tab-house">House Blends</a>
+    <a href="#" onclick="showShop('limited')" id="tab-limited">Limited Edition</a>
+    <a href="#" onclick="showShop('merch')" id="tab-merch">Merch</a>
+    <a href="#">Coffee Bundles</a>
+    <a href="#">Classes</a>
+    <a href="#">Subscription Series</a>
+  </div>
+</nav>
+
+
+<!-- ===== HOME ===== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-text">
+      <div class="hero-title">DEVO<br>CIÓN</div>
+    </div>
+  </div>
+  <div class="story-section">
+    <div class="story-inner">
+      <!-- REPLACE: story-img.jpg -->
+      <div class="story-img"></div>
+      <div class="story-content">
+        <h2>DEVOCIÓN<em>'s story</em></h2>
+        <p>Devoción began with a Colombian founder who was obsessed with one question: What if New Yorkers could taste Colombian coffee as fresh as the farmers do back home?<br><br>
+        Instead of buying from big exporters, Devoción works directly with small farms across Colombia, building relationships with the farmers who grow their beans. Each batch is roasted within days of arrival — a process that typically takes months in the traditional supply chain.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== BRAND / BEANS ===== -->
+<div class="page" id="page-brand">
+  <div class="beans-hero">
+    <h1>DEVOCIÓN's Beans</h1>
+    <div class="beans-visual">
+      <div class="beans-stat">
+        <div class="num">400</div>
+        <div class="lbl">of<br>Coffee's<br>1,000+<br>Flavor<br>Components</div>
+        <span class="bracket"></span>
+        <div class="month">Month: &nbsp;1 &nbsp;&nbsp; 5 &nbsp;&nbsp; 6</div>
+      </div>
+      <div class="beans-img-area">
+        <div class="bean-wrap">
+          <!-- REPLACE: bean-top.jpg — 원두 단면 이미지 -->
+          <div class="bean-top"></div>
+          <div class="bean-bl"></div>
+          <div class="bean-br"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="beans-desc">
+    <!-- REPLACE: bean-bag-icon.jpg — 커피백 아이콘 이미지 -->
+    <div class="beans-desc-icon"></div>
+    <p>Coffee is known as a bean, but it's actually the seed of a cherry. 400 of its 1,000+ components directly contribute to the flavor and aroma profiles in brewed coffee. Our speed from origin to roast protects these elements from oxidation, which in turn keeps the flavor intact, making the natural notes that the coffee possesses easy to distinguish.</p>
+  </div>
+</div>
+
+
+<!-- ===== LOCATION / MENU ===== -->
+<div class="page" id="page-location">
+  <div class="location-header">
+    <h1>DEVOCIÓN's Menu</h1>
+  </div>
+
+  <div class="center-btn">
+    <button class="btn-gold-lg">SHOP MENU</button>
+  </div>
+
+  <div class="menu-cards">
+    <!-- Pastries -->
+    <div class="menu-card">
+      <h3>Pastries</h3>
+      <ul>
+        <li>Croissant</li><li>Guava Croissant</li><li>Pancito de Chocolate</li>
+        <li>Banana Bread</li><li>Dulce de Leche Kouign Amann</li>
+        <li>Double Chocolate Cookie</li><li>Leek Parmesan Turnover</li>
+      </ul>
+      <div class="menu-divider">Additional Offerings</div>
+      <ul>
+        <li>Mineral Water</li><li>Sparkling or Still</li><li>&nbsp;</li>
+        <li>Protein Bars</li><li>Almond, Biscoff, Peanut</li><li>&nbsp;</li>
+        <li>Granola Bowl</li><li>by Eleven Madison Park</li>
+      </ul>
+    </div>
+
+    <!-- Espresso -->
+    <div class="menu-card">
+      <h3>Espresso</h3>
+      <ul>
+        <li>Espresso</li><li>Americano</li><li>Macchiato</li>
+        <li>Cortado</li><li>Cappuccino</li><li>Latte</li><li>Mocha</li>
+      </ul>
+      <div class="menu-divider">Coffee</div>
+      <ul>
+        <li>Drip</li><li>Pour Over</li><li>Draft Cold Brew</li><li>Nitro Cold Brew</li>
+      </ul>
+      <p class="menu-note">Alternative Milks available<br>Oat / Almond / Pistachio</p>
+      <p class="menu-note">Bring your own cup and get 5% off your coffee order</p>
+    </div>
+
+    <!-- Aromáticas -->
+    <div class="menu-card">
+      <h3>Aromáticas</h3>
+      <ul>
+        <li style="font-size:0.7rem;color:#666;font-style:italic;">Herbal tea infusions with real fruit, hot or iced</li>
+        <li>&nbsp;</li>
+        <li>· Apple, strawberry & spearmint</li>
+        <li>· Mango, soranny, guanabana,</li>
+        <li>&nbsp;&nbsp; lime & lemon verbena</li>
+        <li>· Papaya, soranny, guanabana,</li>
+        <li>&nbsp;&nbsp; lime & lemon verbena</li>
+      </ul>
+      <div class="menu-divider">Teas</div>
+      <ul>
+        <li style="font-size:0.7rem;color:#666;font-style:italic;">Sourced from Rooibos teas</li>
+        <li>&nbsp;</li>
+        <li>Earl Grey · Breakfast Black · Green</li>
+        <li>Peppermint · Ginger Turmeric</li>
+        <li>Sparkling Iced Tea</li>
+      </ul>
+      <div class="menu-divider">Cascara</div>
+      <ul>
+        <li style="font-size:0.7rem;color:#666;font-style:italic;padding:0 8px;">Sparkling, antioxidant-rich drink from cold-pressed coffee cherries</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="center-btn" style="padding-top:4px;">
+    <button class="btn-gold-lg">SEASONAL MENU</button>
+  </div>
+
+  <!-- Seasonal drinks -->
+  <div class="seasonal-grid" style="margin-top:32px;">
+    <div class="seasonal-item">
+      <!-- REPLACE: seasonal-drink-1.jpg -->
+      <div class="seasonal-img">
+        <img src="seasonal-drink-1.jpg" alt="Sugar & Spice Latte" onerror="this.style.display='none'">
+      </div>
+      <div class="seasonal-info">
+        <h3>Seasonal Drink</h3>
+        <div class="sub">Sugar & Spice Latte</div>
+        <p>A sweet & spiced latte with cinnamon, cardamom, a touch of cayenne, and brown sugar</p>
+      </div>
+    </div>
+    <div class="seasonal-item">
+      <!-- REPLACE: seasonal-drink-2.jpg -->
+      <div class="seasonal-img">
+        <img src="seasonal-drink-2.jpg" alt="La Burdick Chocolate" onerror="this.style.display='none'">
+      </div>
+      <div class="seasonal-info">
+        <h3>Seasonal Drink</h3>
+        <div class="sub">La Burdick Drinking Chocolate</div>
+        <p>Named "the absolute best hot chocolate in New York" by the New York Magazine</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seasonal espresso -->
+  <div class="feature-split">
+    <div class="feature-text">
+      <h3>Seasonal Espresso</h3>
+      <div class="sub">Villa Pastora Natural</div>
+      <p>Sweet notes of strawberry jam, raspberry, milk chocolate, and orange liqueur</p>
+      <button class="btn-gold-lg" style="font-size:0.78rem;padding:12px 28px;">SHOP THE BEANS</button>
+    </div>
+    <!-- REPLACE: seasonal-espresso.jpg -->
+    <div class="feature-img">
+      <img src="seasonal-espresso.jpg" alt="Seasonal Espresso" onerror="this.style.display='none'">
+    </div>
+  </div>
+
+  <!-- Pour over -->
+  <div class="feature-split reverse" style="margin-top:2px;margin-bottom:80px;">
+    <!-- REPLACE: pour-over.jpg -->
+    <div class="feature-img">
+      <img src="pour-over.jpg" alt="Pour Over Bar" onerror="this.style.display='none'">
+    </div>
+    <div class="feature-text">
+      <h3>Pour Over Bar</h3>
+      <div class="sub">La Roca Wush Wush</div>
+      <p>Double-fermentation microlot of an heirloom variety, from our Rare Gems series</p>
+      <button class="btn-gold-lg" style="font-size:0.78rem;padding:12px 28px;">SHOP THE BEANS</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== HOUSE BLENDS ===== -->
+<div class="page" id="page-house">
+  <div class="section-header"><h1>DEVOCIÓN<em>'s</em> House Blends</h1></div>
+  <div class="product-section">
+    <div class="product-grid">
+
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- REPLACE: bag-toro.jpg -->
+          <img src="bag-toro.jpg" alt="Toro" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Toro</div>
+        <div class="product-notes">Cocoa, Vanilla, Cherry, Almond</div>
+        <div class="product-price">$24.20</div>
+        <button class="btn-gold" onclick="addCart('Toro')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- REPLACE: bag-honey.jpg -->
+          <img src="bag-honey.jpg" alt="Honey" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Honey</div>
+        <div class="product-notes">Honey, Orange, Blossom, Caramel & a Hint of Eucalyptus</div>
+        <div class="product-price">$24.20</div>
+        <button class="btn-gold" onclick="addCart('Honey')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- REPLACE: bag-citrus.jpg -->
+          <img src="bag-citrus.jpg" alt="Citrus" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Citrus</div>
+        <div class="product-notes">Orange Blossom, Mandarin Peel, Lemongrass, Lemon</div>
+        <div class="product-price">$24.20</div>
+        <button class="btn-gold" onclick="addCart('Citrus')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- REPLACE: bag-sombra.jpg -->
+          <img src="bag-sombra.jpg" alt="Sombra" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Sombra</div>
+        <div class="product-notes">Baker's Chocolate, Caramelized Sugar, Cinnamon</div>
+        <div class="product-price">$24.20</div>
+        <button class="btn-gold" onclick="addCart('Sombra')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- REPLACE: bag-wild-forest.jpg -->
+          <img src="bag-wild-forest.jpg" alt="Wild Forest" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Wild Forest</div>
+        <div class="product-notes">Wild berries, Cherry, Agras, Cocoa Butter, Caramel</div>
+        <div class="product-price">$24.20</div>
+        <button class="btn-gold" onclick="addCart('Wild Forest')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- REPLACE: bag-el-sol.jpg -->
+          <img src="bag-el-sol.jpg" alt="El Sol" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">El Sol</div>
+        <div class="product-notes">Peach, Caramel, Cinnamon</div>
+        <div class="product-price">$24.20</div>
+        <button class="btn-gold" onclick="addCart('El Sol')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- REPLACE: bag-decaf.jpg -->
+          <img src="bag-decaf.jpg" alt="Decaf" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Decaf</div>
+        <div class="product-notes">Naturally Decaffeinated with Sugarcane EA Process</div>
+        <div class="product-price">$24.20</div>
+        <button class="btn-gold" onclick="addCart('Decaf')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- REPLACE: bag-miti-miti.jpg -->
+          <img src="bag-miti-miti.jpg" alt="Miti Miti" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Miti Miti – Half Caff</div>
+        <div class="product-notes">Molasses, Cocoa butter, Vanilla, Flowers</div>
+        <div class="product-price">$24.20</div>
+        <button class="btn-gold" onclick="addCart('Miti Miti')">Add to Cart</button>
+      </div>
+
+    </div>
+
+    <!-- Sampler -->
+    <div style="margin-top:60px;max-width:220px;">
+      <div style="background:#111;aspect-ratio:1;display:flex;align-items:center;justify-content:center;margin-bottom:14px;">
+        <!-- REPLACE: sampler.jpg -->
+        <img src="sampler.jpg" alt="Sampler" style="width:80%;height:80%;object-fit:contain;" onerror="this.style.display='none'">
+      </div>
+      <div class="product-name" style="text-align:left;">House Blend Coffee Sampler</div>
+      <div class="product-notes" style="text-align:left;">5 x 2oz sachets of our Signature House Blends</div>
+      <div class="product-price" style="text-align:left;">$24.20</div>
+      <button class="btn-gold" onclick="addCart('Sampler')">Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== LIMITED EDITION ===== -->
+<div class="page" id="page-limited">
+  <div class="section-header"><h1>DEVOCIÓN<em>'s</em> Limited Edition</h1></div>
+  <div class="product-section">
+    <div class="product-grid">
+
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- REPLACE: bag-la-divina.jpg -->
+          <img src="bag-la-divina.jpg" alt="La Divina" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">La Divina – Women In Coffee</div>
+        <div class="product-notes">Honey, Clementine, Cocoa Butter</div>
+        <div class="product-price">$26.95</div>
+        <button class="btn-gold" onclick="addCart('La Divina')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- REPLACE: bag-la-roca.jpg -->
+          <img src="bag-la-roca.jpg" alt="La Roca" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">La Roca Wush Wush</div>
+        <div class="product-notes">Concord Grape, Raspberry, Liqueur, Lemon Drop</div>
+        <div class="product-price">$60.75</div>
+        <button class="btn-gold" onclick="addCart('La Roca')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- REPLACE: bag-villa-pastora.jpg -->
+          <img src="bag-villa-pastora.jpg" alt="Villa Pastora" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Villa Pastora Natural</div>
+        <div class="product-notes">Strawberry Jam, Raspberry, Milk Chocolate, Orange Liqueur</div>
+        <div class="product-price">$41.00</div>
+        <button class="btn-gold" onclick="addCart('Villa Pastora')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- REPLACE: bag-nasa-wesx.jpg -->
+          <img src="bag-nasa-wesx.jpg" alt="Nasa We'sx" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Nasa We'sx – Indigenous Coffee</div>
+        <div class="product-notes">Pineapple, Rum Raisin, Licorice</div>
+        <div class="product-price">$29.00</div>
+        <button class="btn-gold" onclick="addCart('Nasa Wesx')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- REPLACE: bag-red-barrel.jpg -->
+          <img src="bag-red-barrel.jpg" alt="Red Barrel" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Red Barrel</div>
+        <div class="product-notes">Pomegranate, Cranberry, Blackberry, Lemongrass</div>
+        <div class="product-price">$26.95</div>
+        <button class="btn-gold" onclick="addCart('Red Barrel')">Add to Cart</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== MERCH ===== -->
+<div class="page" id="page-merch">
+  <div class="section-header"><h1>DEVOCIÓN<em>'s</em> Merch</h1></div>
+  <div class="product-section">
+    <div class="merch-grid">
+
+      <div class="product-card">
+        <div class="merch-img-wrap">
+          <!-- REPLACE: merch-tumbler.jpg -->
+          <img src="merch-tumbler.jpg" alt="Coffee Exploreres" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Coffee Exploreres</div>
+        <div class="product-notes">17oz Capacity Vacuum - Insulated Tumbler</div>
+        <div class="product-price">$44.00</div>
+        <button class="btn-gold" onclick="addCart('Tumbler')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="merch-img-wrap">
+          <!-- REPLACE: merch-choc-beans.jpg -->
+          <img src="merch-choc-beans.jpg" alt="Choc Beans" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Dark Chocolate Covered Coffee Beans</div>
+        <div class="product-notes">Deliciously Addictive</div>
+        <div class="product-price">$23.50</div>
+        <button class="btn-gold" onclick="addCart('Choc Beans')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="merch-img-wrap">
+          <!-- REPLACE: merch-tote.jpg -->
+          <img src="merch-tote.jpg" alt="Tote" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Devocion Zipper Tote</div>
+        <div class="product-notes">Handmade in Colombia</div>
+        <div class="product-price">$35.00</div>
+        <button class="btn-gold" onclick="addCart('Tote')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="merch-img-wrap">
+          <!-- REPLACE: merch-hat.jpg -->
+          <img src="merch-hat.jpg" alt="Dad Hat" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Devocion Dad Hat</div>
+        <div class="product-notes">Classic, Relaxed Fit</div>
+        <div class="product-price">$20.00</div>
+        <button class="btn-gold" onclick="addCart('Dad Hat')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="merch-img-wrap">
+          <!-- REPLACE: merch-carafe.jpg -->
+          <img src="merch-carafe.jpg" alt="Carafe" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Capsule Brew Coffee Carafe</div>
+        <div class="product-notes">The Smoothest Cold Brew Made Simple</div>
+        <div class="product-price">$40.00</div>
+        <button class="btn-gold" onclick="addCart('Carafe')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="merch-img-wrap">
+          <!-- REPLACE: merch-kettle.jpg -->
+          <img src="merch-kettle.jpg" alt="Kettle" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Over Coffee Kettle</div>
+        <div class="product-notes">An Essential For Every home barista</div>
+        <div class="product-price">$79.00</div>
+        <button class="btn-gold" onclick="addCart('Kettle')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="merch-img-wrap">
+          <!-- REPLACE: merch-tea-tin.jpg -->
+          <img src="merch-tea-tin.jpg" alt="Tea Tin" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Loose Leaf Black Tea Tin</div>
+        <div class="product-notes">4oz Tea Tin</div>
+        <div class="product-price">$24.95</div>
+        <button class="btn-gold" onclick="addCart('Tea Tin')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="merch-img-wrap">
+          <!-- REPLACE: merch-cup-saucer.jpg -->
+          <img src="merch-cup-saucer.jpg" alt="Cup Saucer" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Signature Cup & Saucer</div>
+        <div class="product-notes">Our Signature Cafe Drinkware</div>
+        <div class="product-price">$22.00</div>
+        <button class="btn-gold" onclick="addCart('Cup Saucer')">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="merch-img-wrap">
+          <!-- REPLACE: merch-gibraltar.jpg -->
+          <img src="merch-gibraltar.jpg" alt="Gibraltar" onerror="this.style.display='none'">
+        </div>
+        <div class="product-name">Gibraltar</div>
+        <div class="product-notes">For the Perfect 4oz Cortado</div>
+        <div class="product-price">$10.00</div>
+        <button class="btn-gold" onclick="addCart('Gibraltar')">Add to Cart</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div>
+    <h4>Shop</h4>
+    <ul>
+      <li><a href="#">Shop all</a></li>
+      <li><a href="#">Subscription Program</a></li>
+      <li><a href="#">House Blends</a></li>
+      <li><a href="#">Limited Editions</a></li>
+      <li><a href="#">Coffee Bundles</a></li>
+      <li><a href="#">Merch</a></li>
+      <li><a href="#">Classes</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>Learn</h4>
+    <ul>
+      <li><a href="#">Devocion Difference</a></li>
+      <li><a href="#">Cafe Finder</a></li>
+      <li><a href="#">Coffee Classes</a></li>
+      <li><a href="#">Brew Guides</a></li>
+      <li><a href="#">Sustainability</a></li>
+      <li><a href="#">Loyalty Program</a></li>
+      <li><a href="#">Ambassador Program</a></li>
+      <li><a href="#">Corporate Gifting</a></li>
+      <li><a href="#">SMS Sign up</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>Support</h4>
+    <ul>
+      <li><a href="#">Help Center</a></li>
+      <li><a href="#">Wholesale Program</a></li>
+      <li><a href="#">Shipping & Returns</a></li>
+      <li><a href="#">Privacy Policy</a></li>
+      <li><a href="#">Accessibility</a></li>
+      <li><a href="#">Anonymous Feedback Form</a></li>
+      <li><a href="#">Terms of Service</a></li>
+      <li><a href="#">Careers</a></li>
+    </ul>
+  </div>
+</footer>
+
+<div class="cart-notif" id="notif"></div>
+
+<script>
+  let currentShop = 'house';
+
+  function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('subnav').classList.remove('visible');
+
+    if (page === 'shop') {
+      document.getElementById('subnav').classList.add('visible');
+      showShop(currentShop);
+      return;
+    }
+    const map = { home: 'page-home', brand: 'page-brand', location: 'page-location' };
+    if (map[page]) document.getElementById(map[page]).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showShop(tab) {
+    currentShop = tab;
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('subnav').classList.add('visible');
+    document.querySelectorAll('.subnav a').forEach(a => a.classList.remove('active'));
+    const pages = { house: 'page-house', limited: 'page-limited', merch: 'page-merch' };
+    const tabIds = { house: 'tab-house', limited: 'tab-limited', merch: 'tab-merch' };
+    if (pages[tab]) {
+      document.getElementById(pages[tab]).classList.add('active');
+      if (tabIds[tab]) document.getElementById(tabIds[tab]).classList.add('active');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function addCart(name) {
+    const notif = document.getElementById('notif');
+    notif.textContent = `✓  ${name} added to cart`;
+    notif.classList.add('show');
+    setTimeout(() => notif.classList.remove('show'), 2500);
+  }
+
+  showPage('shop');
+</script>
+</body>
+</html>
